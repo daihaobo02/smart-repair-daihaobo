@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>智能报修小助手</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: #f2f4f8;
+      color: #1f2937;
+      min-height: 100vh;
+      padding: 32px 16px;
+    }
+    .container { max-width: 760px; margin: 0 auto; }
+    header { text-align: center; margin-bottom: 24px; }
+    header h1 { font-size: 1.8rem; margin-bottom: 8px; }
+    header p { color: #6b7280; font-size: 0.95rem; }
+
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 14px; }
+    label { display: block; font-size: 0.9rem; color: #374151; margin-bottom: 6px; }
+    input, select, textarea {
+      width: 100%;
+      border: 1px solid #d1d5db;
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.95rem;
+      font-family: inherit;
+      background: #fff;
+    }
+    textarea { min-height: 84px; resize: vertical; }
+    .row { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+    .row > div { flex: 1; min-width: 180px; }
+
+    button {
+      margin-top: 16px;
+      background: #4f46e5;
+      color: #fff;
+      border: 0;
+      border-radius: 10px;
+      padding: 12px 22px;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    button:disabled { background: #a5a3f3; cursor: not-allowed; }
+    .btn-ghost {
+      background: #fff;
+      color: #4f46e5;
+      border: 1px solid #c7d2fe;
+      margin-top: 0;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filters button {
+      margin-top: 0;
+      background: #eef2ff;
+      color: #4338ca;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+    .filters button.active { background: #4f46e5; color: #fff; }
+
+    .repair-item {
+      border: 1px solid #eef0f4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .repair-item.open { border-color: #c7d2fe; }
+    .repair-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+    .repair-title { font-weight: 600; }
+    .repair-meta { font-size: 0.82rem; color: #6b7280; margin-top: 4px; }
+    .badge {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .badge.pending { background: #fef3c7; color: #92400e; }
+    .badge.processing { background: #dbeafe; color: #1d4ed8; }
+    .badge.done { background: #d1fae5; color: #065f46; }
+
+    .detail { margin-top: 12px; border-top: 1px dashed #e5e7eb; padding-top: 12px; }
+    .detail p { font-size: 0.92rem; line-height: 1.7; margin-bottom: 6px; }
+    .detail .label { color: #6b7280; }
+    .suggestions { margin-top: 10px; }
+    .suggestions h3 { font-size: 0.95rem; margin-bottom: 8px; }
+    .suggestions ol { padding-left: 20px; }
+    .suggestions li { font-size: 0.9rem; line-height: 1.7; margin-bottom: 6px; }
+    .status-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .status-bar select { width: auto; }
+    .tip { font-size: 0.85rem; color: #6b7280; margin-top: 8px; }
+    .empty { color: #9ca3af; font-size: 0.9rem; }
+    .error { color: #dc2626; font-size: 0.88rem; margin-top: 8px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>智能报修小助手</h1>
+      <p>提交办公设备故障，跟踪处理状态，一键获取 AI 排查建议</p>
+    </header>
+
+    <div class="card">
+      <h2>提交报修</h2>
+      <div class="row">
+        <div>
+          <label for="name">报修人姓名</label>
+          <input id="name" type="text" placeholder="例如：张三" />
+        </div>
+        <div>
+          <label for="area">办公区</label>
+          <select id="area">
+            <option value="">请选择办公区</option>
+            <option>一楼办公区</option>
+            <option>二楼办公区</option>
+            <option>三楼会议室</option>
+            <option>前台接待区</option>
+            <option>机房</option>
+          </select>
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label for="device">设备</label>
+          <select id="device">
+            <option value="">请选择设备</option>
+            <option>打印机</option>
+            <option>投影仪</option>
+            <option>台式电脑</option>
+            <option>笔记本电脑</option>
+            <option>空调</option>
+            <option>饮水机</option>
+            <option>网络交换机</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div>
+          <label for="model">AI 模型</label>
+          <select id="model">
+            <option value="doubao">豆包（火山方舟）</option>
+            <option value="deepseek">DeepSeek</option>
+            <option value="qwen">通义千问</option>
+            <option value="kimi">Kimi</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <label for="description">故障描述</label>
+        <textarea id="description" placeholder="例如：发送打印任务后打印机没有反应，指示灯正常"></textarea>
+      </div>
+      <button id="submitBtn" type="button">提交报修</button>
+      <div id="formError" class="error"></div>
+    </div>
+
+    <div class="card">
+      <h2>报修列表</h2>
+      <div class="filters" id="filters">
+        <button data-status="" class="active">全部</button>
+        <button data-status="pending">待处理</button>
+        <button data-status="processing">处理中</button>
+        <button data-status="done">已完成</button>
+      </div>
+      <div id="list"><span class="empty">加载中…</span></div>
+    </div>
+  </div>
+
+  <script>
+    const STATUS_TEXT = { pending: '待处理', processing: '处理中', done: '已完成' };
+    let currentStatus = '';
+    let openId = null;
+
+    const nameEl = document.getElementById('name');
+    const areaEl = document.getElementById('area');
+    const deviceEl = document.getElementById('device');
+    const modelEl = document.getElementById('model');
+    const descriptionEl = document.getElementById('description');
+    const submitBtn = document.getElementById('submitBtn');
+    const formError = document.getElementById('formError');
+    const listEl = document.getElementById('list');
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+
+    function parseSuggestions(raw) {
+      if (!raw) return [];
+      try {
+        const arr = JSON.parse(raw);
+        return Array.isArray(arr) ? arr : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function formatTime(t) {
+      return t ? new Date(t).toLocaleString() : '';
+    }
+
+    async function loadRepairs() {
+      listEl.innerHTML = '<span class="empty">加载中…</span>';
+      try {
+        const res = await fetch('/api/repairs' + (currentStatus ? '?status=' + currentStatus : ''));
+        const data = await res.json();
+        renderList(Array.isArray(data) ? data : []);
+      } catch (e) {
+        listEl.innerHTML = '<span class="error">报修列表加载失败：' + escapeHtml(e.message) + '</span>';
+      }
+    }
+
+    function renderList(list) {
+      if (!list.length) {
+        listEl.innerHTML = '<span class="empty">暂无报修单</span>';
+        return;
+      }
+      listEl.innerHTML = list.map(function (r) {
+        const open = r.id === openId;
+        const suggestions = parseSuggestions(r.ai_suggestions);
+        let detail = '';
+        if (open) {
+          let sugHtml = '';
+          if (suggestions.length) {
+            sugHtml = '<div class="suggestions"><h3>AI 排查建议</h3><ol>' +
+              suggestions.map(function (s) { return '<li>' + escapeHtml(s) + '</li>'; }).join('') +
+              '</ol></div>';
+          }
+          detail =
+            '<div class="detail">' +
+            '<p><span class="label">报修人：</span>' + escapeHtml(r.name) + '</p>' +
+            '<p><span class="label">办公区：</span>' + escapeHtml(r.area) + '</p>' +
+            '<p><span class="label">设备：</span>' + escapeHtml(r.device) + '</p>' +
+            '<p><span class="label">故障描述：</span>' + escapeHtml(r.description) + '</p>' +
+            '<div class="status-bar">' +
+            '<label>状态：</label>' +
+            '<select data-id="' + r.id + '" data-field="status">' +
+            ['pending', 'processing', 'done'].map(function (s) {
+              return '<option value="' + s + '"' + (r.status === s ? ' selected' : '') + '>' + STATUS_TEXT[s] + '</option>';
+            }).join('') +
+            '</select>' +
+            '<button type="button" class="btn-ghost" data-ai="' + r.id + '" data-device="' + escapeHtml(r.device) + '" data-description="' + escapeHtml(r.description) + '">获取排查建议</button>' +
+            '</div>' +
+            sugHtml +
+            '<div class="tip">建议仅作参考；涉及专业维修时请联系维修人员，勿自行带电拆机。</div>' +
+            '</div>';
+        }
+        return '<div class="repair-item' + (open ? ' open' : '') + '" data-item="' + r.id + '">' +
+          '<div class="repair-head">' +
+          '<div><div class="repair-title">' + escapeHtml(r.device) + ' · ' + escapeHtml(r.description.slice(0, 24)) + '</div>' +
+          '<div class="repair-meta">' + escapeHtml(r.name) + ' · ' + escapeHtml(r.area) + ' · ' + formatTime(r.created_at) + '</div></div>' +
+          '<span class="badge ' + r.status + '">' + STATUS_TEXT[r.status] + '</span>' +
+          '</div>' + detail +
+          '</div>';
+      }).join('');
+    }
+
+    // 列表点击：展开详情 / 切换状态 / 生成建议
+    listEl.addEventListener('click', async function (ev) {
+      const item = ev.target.closest('[data-item]');
+      if (!item) return;
+      const id = Number(item.getAttribute('data-item'));
+
+      const statusSel = ev.target.closest('[data-field="status"]');
+      const aiBtn = ev.target.closest('[data-ai]');
+
+      if (statusSel) {
+        const status = statusSel.value;
+        await patchRepair(id, { status });
+        return;
+      }
+      if (aiBtn) {
+        await fetchSuggestions(id, aiBtn.getAttribute('data-device'), aiBtn.getAttribute('data-description'), aiBtn);
+        return;
+      }
+      // 点击标题区域展开/收起
+      openId = openId === id ? null : id;
+      loadRepairs();
+    });
+
+    async function patchRepair(id, patch) {
+      try {
+        const res = await fetch('/api/repairs', {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.assign({ id: id }, patch)),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.status);
+        loadRepairs();
+      } catch (e) {
+        alert('更新失败：' + e.message);
+      }
+    }
+
+    async function fetchSuggestions(id, device, description, btn) {
+      btn.disabled = true;
+      btn.textContent = '正在生成…';
+      try {
+        const res = await fetch('/api/ai', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ id: id, device: device, description: description, model: modelEl.value }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.status);
+        loadRepairs();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '获取排查建议';
+        alert('建议获取失败：' + e.message);
+      }
+    }
+
+    // 筛选
+    document.getElementById('filters').addEventListener('click', function (ev) {
+      const btn = ev.target.closest('button[data-status]');
+      if (!btn) return;
+      currentStatus = btn.getAttribute('data-status');
+      [...this.querySelectorAll('button')].forEach(function (b) { b.classList.remove('active'); });
+      btn.classList.add('active');
+      loadRepairs();
+    });
+
+    // 提交报修
+    submitBtn.addEventListener('click', async function () {
+      formError.textContent = '';
+      const payload = {
+        name: nameEl.value.trim(),
+        area: areaEl.value,
+        device: deviceEl.value,
+        description: descriptionEl.value.trim(),
+      };
+      if (!payload.name || !payload.area || !payload.device || !payload.description) {
+        formError.textContent = '请完整填写姓名、办公区、设备和故障描述';
+        return;
+      }
+      submitBtn.disabled = true;
+      try {
+        const res = await fetch('/api/repairs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || res.status);
+        nameEl.value = '';
+        areaEl.value = '';
+        deviceEl.value = '';
+        descriptionEl.value = '';
+        openId = data.id;
+        loadRepairs();
+      } catch (e) {
+        formError.textContent = '提交失败：' + e.message;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    loadRepairs();
+  </script>
+</body>
+</html>
