@@ -1,0 +1,13 @@
+{
+  "name": "smart-repair",
+  "version": "1.0.0",
+  "description": "练习四：智能报修小助手（Vercel Serverless 函数 + Supabase + AI 排查建议）",
+  "private": true,
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.45.4"
+  }
+}
